@@ -30,9 +30,13 @@
 | Mixin 注入 | 不在本版 MLA 范围内 |
 | 直通类：附属代码真正 `import` 旧类，经宿主接口调用 `LegacyRuntime.direct` | 实验原型，v4；见 [直通类](direct-classes.md) |
 
-本 API 仍为实验版；`MfclApi.API_VERSION = 5` 表示当前契约版本，不能理解为 issue 全部完成。可用功能应先用 `runtime.supports(LegacyFeatures.X)` 探测，不要靠捕获 `UnsupportedOperationException`。当前宿主验收使用 Forge 1.20.1 客户端及其集成服务器，不代表所有旧模组或独立专用服务器均已兼容。
+本 API 仍为实验版；`MfclApi.API_VERSION = 6` 表示当前契约版本，不能理解为 issue 全部完成。可用运行时功能应先用 `runtime.supports(LegacyFeatures.X)` 探测，不要靠捕获 `UnsupportedOperationException`。当前宿主验收使用 Forge 1.20.1 客户端及其集成服务器，不代表所有旧模组或独立专用服务器均已兼容。
 
 v3 的 `LegacyStackAdapters` 允许模组在宿主物品与旧版物品之间注册双向适配器，供物品映射、旧版库存和渲染快照使用。适配器必须只处理自己的物品，在旧版 NBT 中保存可识别的标记及恢复宿主物品所需的数据，且在回写时合并旧版逻辑修改。回调可能嵌套，不能再次处理自己生成的带标记结果。使用前检测 `LegacyFeatures.HOST_STACK_ADAPTERS`；客户端和服务器都要安装同一适配器。
+
+## 虚拟引用
+
+`VirtualReference<T>` 是 MFCL API 提供的 Java 接口。兼容库可把它声明为 `public static final` 字段，并通过 `find()` 的实现把旧内容映射为现代对象。扩展模组在运行时读取库的字段。`find()` 在值不可用时返回空，`get()` 要求值存在。兼容库负责选择查找时机及数据源，例如用现代世界的注册表查找动态条目。
 
 ## TC4 专用逻辑的归属
 
