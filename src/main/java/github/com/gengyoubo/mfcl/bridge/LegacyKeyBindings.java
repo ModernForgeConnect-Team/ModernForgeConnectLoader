@@ -66,14 +66,24 @@ public final class LegacyKeyBindings {
             return any;
         });
     }
-    /** Posts the old FML InputEvent.KeyInputEvent that mods poll their bindings from. */
-    public void postKeyInput() throws Exception {
+    /**
+     * Posts the old FML InputEvent.KeyInputEvent that mods poll their bindings from, once per key change, with that
+     * change as the current Keyboard event, as 1.7.10's Keyboard.next() loop did.
+     */
+    public void postKeyInput(List<LegacyKeyboard.Event> changes) throws Exception {
         services.items().inLegacy(() -> {
             var loader = services.loader();
             Object bus = loader.loadClass("cpw.mods.fml.common.FMLCommonHandler").getMethod("bus").invoke(
                     loader.loadClass("cpw.mods.fml.common.FMLCommonHandler").getMethod("instance").invoke(null));
-            Class<?> event = loader.loadClass("cpw.mods.fml.common.eventhandler.Event");
-            bus.getClass().getMethod("post", event).invoke(bus, loader.loadClass("cpw.mods.fml.common.gameevent.InputEvent$KeyInputEvent").getConstructor().newInstance());
+            var post = bus.getClass().getMethod("post", loader.loadClass("cpw.mods.fml.common.eventhandler.Event"));
+            var input = loader.loadClass("cpw.mods.fml.common.gameevent.InputEvent$KeyInputEvent").getConstructor();
+            for (var change : changes) {
+                Exception[] failure = {null};
+                LegacyKeyboard.during(change, () -> {
+                    try { post.invoke(bus, input.newInstance()); } catch (Exception error) { failure[0] = error; }
+                });
+                if (failure[0] != null) throw failure[0];
+            }
             return null;
         });
     }

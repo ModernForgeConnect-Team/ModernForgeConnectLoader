@@ -1,0 +1,60 @@
+// Opt-in Forge run properties for the acceptance probes in docs/testing.md.
+def smokeFlags = [
+        mfclHostSmokeTest            : 'exitAtTitleScreen',
+        mfclNeiWorldSmokeTest        : 'neiWorldSmoke',
+        mfclModListSmokeTest         : 'modListSmoke',
+        mfclOpenGlSmokeTest          : 'openGl',
+        mfclGrassFaceSmokeTest       : 'grassFace',
+        mfclSplitRegistrySmokeTest   : 'splitRegistry',
+        mfclContentSmokeTest         : 'content',
+        mfclLogicSmokeTest           : 'logic',
+        mfclWandAudit                : 'wandAudit',
+        mfclPotionSmokeTest          : 'potions',
+        mfclPotionExpansionTest      : 'potionExpansion',
+        mfclPotionReflectionOnly     : 'potionReflectionOnly',
+        mfclMultiblockSmokeTest      : 'multiblock',
+        mfclFireFocusSmokeTest       : 'fireFocus',
+        mfclBookSmokeTest            : 'book',
+        mfclScannerSmokeTest         : 'scanner',
+        mfclScannerNodeOnly          : 'scannerNodeOnly',
+        mfclBiomeSmokeTest           : 'biomes',
+        mfclSilverwoodSmokeTest      : 'silverwood',
+        mfclWandNodeSmokeTest        : 'wandNode',
+        mfclTreeSmokeTest            : 'trees',
+        mfclTooltipSmokeTest         : 'tooltip',
+        mfclDeviceSmokeTest          : 'device',
+        mfclGuiPerformanceTest       : 'guiPerformance',
+        mfclFocusPouchSmokeTest      : 'focusPouch',
+        mfclDroppedItemFluidSmokeTest: 'droppedItemFluid',
+        mfclEnchantmentSmokeTest     : 'enchantments',
+        mfclElementalToolsSmokeTest  : 'elementalTools',
+        mfclGeneratorSmokeTest       : 'generator',
+        mfclFilingSmokeTest          : 'filing',
+        mfclGuiSyncSmokeTest         : 'guiSync',
+        mfclMekanismEnergySmokeTest  : 'mekanismEnergy',
+        mfclDeepDarkSmokeTest        : 'deepDark',
+        mfclItemAudit                : 'itemAudit',
+        mfclRecipeItemSmokeTest      : 'recipeItems',
+        mfclCraftingSmokeTest        : 'crafting',
+        mfclApiSmokeTest             : 'api',
+        mfclOuterSmokeTest           : 'outer',
+]
+def smokeOptions = [
+        mfclServerSmokeTest  : 'server',
+        mfclZombieAuditChunkX: 'zombieAuditChunkX',
+        mfclZombieAuditChunkZ: 'zombieAuditChunkZ',
+        mfclSmokePrefix      : 'smokePrefix',
+]
+
+minecraft.runs.configureEach { run ->
+    // The world phase runs inside the same probe as the title-screen UI check.
+    if (project.hasProperty('mfclNeiUiSmokeTest') || project.hasProperty('mfclNeiWorldSmokeTest')) {
+        run.property 'mfcl.test.neiUiSmoke', 'true'
+    }
+    smokeFlags.each { flag, key ->
+        if (project.hasProperty(flag)) run.property "mfcl.test.${key}".toString(), 'true'
+    }
+    smokeOptions.each { option, key ->
+        if (project.hasProperty(option)) run.property "mfcl.test.${key}".toString(), project.property(option)
+    }
+}

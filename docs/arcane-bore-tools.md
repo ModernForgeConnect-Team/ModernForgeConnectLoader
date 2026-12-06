@@ -8,7 +8,7 @@ This targets modern Forge 1.20.1 tools, including modern Tinkers' Construct. It 
 
 ## Verification
 
-The dedicated-server probe uses real TC4/Baubles and optionally real modern Tinkers/Mantle:
+The dedicated-server probe uses real TC4/Baubles and the modern Tinkers/Mantle dependencies declared in `build.gradle`.
 
 ```powershell
 .\gradlew.bat --project-cache-dir build/bore-cache `
@@ -16,11 +16,10 @@ The dedicated-server probe uses real TC4/Baubles and optionally real modern Tink
   '-PmfclValidationBuildDir=build/bore-validation' `
   runServer '-PmfclRunDir=build/bore-game' `
   '-PlegacyRuntimeDir=run/mfcl/runtime/1.7.10' `
-  '-PmfclServerSmokeTest=bore' `
-  '-PtinkersTestVersion=3.12.1.231' '-PmantleTestVersion=1.11.117'
+  '-PmfclServerSmokeTest=bore'
 ```
 
-Prepare TC4 4.2.3.5/Baubles 1.0.1.10 under the disposable game's `mods/1.7.10/`, and accept its EULA. Optional test dependencies are downloaded/remapped by Gradle; they are not bundled with MFCL.
+Prepare TC4 4.2.3.5/Baubles 1.0.1.10 under the disposable game's `mods/1.7.10/`, and accept its EULA. Gradle downloads and remaps Tinkers/Mantle for development runs. Comment out both declarations in `build.gradle` to run without them.
 
 Read `logs/mfcl/bore-smoke.json`, not just Gradle's exit status. The probe covers original slot acceptance, native enchantment levels, native wear and payload preservation, GUI stack mapping, tile NBT save/load, shift transfers, last durability, ordinary breakage, Unbreakable, original vanilla wear, axe rejection, real Tinkers break/stop/repair and persistence of the broken state. It exercises the original bore gate and wear method; it does not automate graphical clicks or a full excavation installation.
 

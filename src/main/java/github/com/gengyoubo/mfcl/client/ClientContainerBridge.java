@@ -39,15 +39,24 @@ public final class ClientContainerBridge {
     }
     private ClientContainerBridge(LegacyServices services){this.services=services;renderer=new LegacyGuiRenderer(services);}
     public static LegacyItemUse.Result useItem(java.util.concurrent.Callable<LegacyItemUse.Result> action) throws Exception {
-        var mc=Minecraft.getInstance();Object requested;boolean opened;LegacyItemUse.Result result;
+        boolean[] opened={false};
+        var result=withScreenRequests(action,opened);
+        if(opened[0])return new LegacyItemUse.Result(true,result.useDuration(),result.prompt(),result.messages(),result.feedback(),result.device());
+        return result;
+    }
+    /**
+     * Runs original client code that may call displayGuiScreen/FML showGuiScreen (item use, key handlers, a server's
+     * OpenGui packet) inside a GUI frame, then opens the screen it requested. {@code opened[0]} reports whether it did.
+     */
+    public static <T> T withScreenRequests(java.util.concurrent.Callable<T> action,boolean[] opened) throws Exception {
+        var mc=Minecraft.getInstance();Object requested;T result;
         if(active!=null)active.services.items().language(mc.options.languageCode);
         try(var frame=LegacyGuiGraphics.begin(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),0,0,keys())) {
-            result=action.call();requested=frame.requestedScreen();opened=frame.hasScreenRequest();
+            result=action.call();requested=frame.requestedScreen();opened[0]=frame.hasScreenRequest();
         }
-        if(opened) {
+        if(opened[0]) {
             if(active==null)throw new UnsupportedOperationException("Legacy GUI bridge is disabled");
             active.transition(mc.screen,requested);
-            return new LegacyItemUse.Result(true,result.useDuration(),result.prompt(),result.messages(),result.feedback(),result.device());
         }
         return result;
     }
@@ -124,13 +133,19 @@ public final class ClientContainerBridge {
     private void tick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
         if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
         var mc=Minecraft.getInstance();
-        if(mc.level!=null&&mc.player!=null&&!pendingPackets.isEmpty())try {
+        if(mc.level!=null&&mc.player!=null&&!pendingPackets.isEmpty()) {
             var content=github.com.gengyoubo.mfcl.content.ModernContentBridge.active();
-            services.items().inLegacy(()->{
-                content.itemUse().clientActor(services.worlds().bound(mc.level),new LegacyTiles.Placer(mc.player.getUUID(),mc.player.getName().getString(),mc.player.getX(),mc.player.getY(),mc.player.getZ(),mc.player.getYRot(),mc.player.getXRot()),null);
-                LegacyPackets.Message message;while((message=pendingPackets.poll())!=null)LegacyPackets.receiveClient(services,message);return null;
-            });
-        }catch(Exception failure){LogUtils.getLogger().error("MFCL old client packet failed",failure);pendingPackets.clear();}
+            // Each packet in its own GUI frame: FML's OpenGui packet calls showGuiScreen on the client.
+            LegacyPackets.Message message;while((message=pendingPackets.poll())!=null) {
+                var current=message;
+                try {
+                    withScreenRequests(()->services.items().inLegacy(()->{
+                        content.itemUse().clientActor(services.worlds().bound(mc.level),new LegacyTiles.Placer(mc.player.getUUID(),mc.player.getName().getString(),mc.player.getX(),mc.player.getY(),mc.player.getZ(),mc.player.getYRot(),mc.player.getXRot()),null);
+                        LegacyPackets.receiveClient(services,current);return null;
+                    }),new boolean[1]);
+                }catch(Exception failure){LogUtils.getLogger().error("MFCL old client packet failed",failure);}
+            }
+        }
         var screen=Minecraft.getInstance().screen;
         if(Minecraft.getInstance().level==null&&bindings.isEmpty()){origins.clear();reverse=null;return;}
         var bound=bindings.get(screen);if(bound==null||bound.failure!=null)return;

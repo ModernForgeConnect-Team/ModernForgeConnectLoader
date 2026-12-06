@@ -60,7 +60,7 @@ When another development client is running, compiling into the same class output
   test assemble -PlegacySupportDir=build/nei-investigation
 ```
 
-`legacySupportDir` points to a prepared support root containing `runtime/`. Omit it if those inputs are unavailable; relevant runtime integration tests then skip. Reference NEI checks additionally use `-PneiJar=<original-file>`.
+`legacySupportDir` points to a prepared support root containing `runtime/`. Omit it if those inputs are unavailable; tests that need the private runtime then skip. The TC4 height regression can additionally use `-PthaumcraftJar=<original-file>`.
 
 For graphical acceptance, use a different output/cache from both the normal build and unit validation:
 
@@ -133,7 +133,7 @@ The game directory needs `eula.txt` and TC4/Baubles in `mods/1.7.10/`. Client co
 
 `-PmfclServerSmokeTest=melee` checks original TC4 swords and tools against a vanilla iron sword: the original attack modifier, two native attacks with Sharpness V, sweeping (swords only), which sword/digger enchantments apply and what the table rolls, and that host enchantments survive the original hit callbacks. It writes `server-1.7.10-smoke-melee.json`; use a disposable game directory.
 
-`-PmfclServerSmokeTest=bore` checks native pickaxes in the original TC4 bore, including native wear/enchantments, NBT save/load, transfers and modern Tinkers break/stop/repair. Optional `-PtinkersTestVersion` enables real Tinkers/Mantle inputs. See [Arcane Bore tools](arcane-bore-tools.md) for the command and `bore-smoke.json` coverage.
+`-PmfclServerSmokeTest=bore` checks native pickaxes in the original TC4 bore, including native wear/enchantments, NBT save/load, transfers and modern Tinkers break/stop/repair. The development dependencies for Tinkers and Mantle are declared in `build.gradle`. For the command and `bore-smoke.json` coverage, see [Arcane Bore tools](arcane-bore-tools.md).
 
 `-PmfclServerSmokeTest=crucible` checks an original TC4 crucible recipe through native toss events and entity collisions, research gating, water/aspect consumption, special output identity and survival pickaxe breaking/drops. See [crucible bridge](crucible-bridge.md) for the isolated command, acceptance record and coverage limits.
 
@@ -145,9 +145,9 @@ The game directory needs `eula.txt` and TC4/Baubles in `mods/1.7.10/`. Client co
 
 `-PmfclServerSmokeTest=golem-cores` gives each of the 12 functional cores a verdict from what its natural work left in the host world, with a host player registered, and reports `logs/mfcl/golem-cores-smoke.json`. Its `status` is `PASS` only if all 12 pass; see [the core acceptance record](golem-function-audit.md#12-种核心验收2026-11-05) for the current result and limits.
 
-Additional NEI and GPU workflows are provided by `tools/test-nei-host.ps1` and existing flags such as `mfclNeiWorldSmokeTest`, `mfclOpenGlSmokeTest` and `mfclModListSmokeTest`. Scope and limitations are linked from the [documentation index](README.md).
+Use `tools/test-nei-host.ps1` for NEI acceptance. Its default mode uses `-PmfclNeiUiSmokeTest` at the title screen. `-World` uses `-PmfclNeiWorldSmokeTest` to create a test world and check the inventory overlay. GPU and mod-list checks use `-PmfclOpenGlSmokeTest` and `-PmfclModListSmokeTest`. See the [documentation index](README.md) for coverage.
 
-Extra Utilities input and focused regression/graphical commands are recorded in [the compatibility fix record](extrautilities-startup.md). The original-JAR regression uses `-PextrautilitiesJar=<original-file>` with `-PlegacySupportDir=<support-root>` and skips explicitly when either input is missing.
+For Extra Utilities input and the current graphical probe, see the [compatibility fix record](extrautilities-startup.md).
 
 Check both the process exit status and the probe JSON `status` / recorded assertions. A clean Gradle exit alone is not sufficient evidence that every in-game assertion passed. Preserve logs when reporting a new failure; source-controlled acceptance JSON is a dated summary, not a promise about untested mod combinations.
 

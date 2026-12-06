@@ -98,6 +98,13 @@ public final class GuiPlatformAdapter implements LegacyBytecodeAdapter {
             else if (name.endsWith("Mouse") && method.equals("getEventButtonState")) m.instructions.add(new InsnNode(Opcodes.ICONST_0));
             else if (method.equals("isCreated")) m.instructions.add(new InsnNode(Opcodes.ICONST_1));
             else if (name.endsWith("Keyboard") && (method.equals("getKeyName") || method.equals("getKeyIndex"))) { keyNames(node,m);continue; }
+            // The key change a KeyInputEvent is being posted for (see LegacyKeyboard); none outside one.
+            else if (name.endsWith("Keyboard") && method.equals("getEventKey") && desc.equals("()I")) call(m, "github/com/gengyoubo/mfcl/bridge/LegacyKeyboard", "eventKey", "()I");
+            else if (name.endsWith("Keyboard") && method.equals("getEventKeyState") && desc.equals("()Z")) call(m, "github/com/gengyoubo/mfcl/bridge/LegacyKeyboard", "eventKeyState", "()Z");
+            else if (name.endsWith("Keyboard") && (method.equals("getEventCharacter") && desc.equals("()C")
+                    || method.equals("isRepeatEvent") && desc.equals("()Z"))) m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+            else if (name.endsWith("Keyboard") && method.equals("getEventNanoseconds") && desc.equals("()J"))
+                m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/System", "nanoTime", "()J", false));
             else if (method.equals("getDWheel") || method.equals("next") || method.equals("isButtonDown")) m.instructions.add(new InsnNode(Opcodes.ICONST_0));
             // Relative motion is never delivered to old code; MouseEvent's constructor reads these to build its fields.
             else if (name.endsWith("Mouse") && desc.equals("()I") && (method.equals("getDX") || method.equals("getDY")

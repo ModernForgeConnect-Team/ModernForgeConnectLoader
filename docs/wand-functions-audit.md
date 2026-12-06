@@ -46,15 +46,10 @@ F/G 可在控制设置中修改。F 默认选择背包和背包内法杖袋中�
 
 ## 复现
 
-先在 `build/wand-audit-game/mods/1.7.10/` 和 `build/wand-host-game/mods/1.7.10/` 放入上述原始模组，使用已经准备好的私有旧运行时。以下命令使用不同输出，避免替换运行中客户端的类：
+在 `build/wand-host-game/mods/1.7.10/` 放入上述原始模组，并使用已准备好的私有旧运行时。下面的命令将宿主探针的构建输出放在独立目录。
 
 ```powershell
 $env:JAVA_HOME='C:/Users/gengy/.gradle/jdks/eclipse_adoptium-17-amd64-windows/jdk-17.0.17+10'
-
-.\gradlew.bat --project-cache-dir build/wand-unit-cache `
-  -I tools/isolated-build.init.gradle '-PmfclValidationBuildDir=build/wand-unit' `
-  auditThaumcraftWand '-PlegacyGameDir=build/wand-audit-game' `
-  '-PlegacyRuntimeDir=build/nei-investigation/runtime'
 
 .\gradlew.bat --project-cache-dir build/wand-validation-cache `
   -I tools/isolated-build.init.gradle '-PmfclValidationBuildDir=build/wand-validation' `
@@ -62,7 +57,7 @@ $env:JAVA_HOME='C:/Users/gengy/.gradle/jdks/eclipse_adoptium-17-amd64-windows/jd
   '-PlegacyRuntimeDir=build/nei-investigation/runtime' -PmfclWandAudit
 ```
 
-原始报告分别写入游戏目录下的 `logs/mfcl/wand-functions-audit.json` 和 `logs/mfcl/wand-host-audit.json`。诊断任务成功退出表示已完成调查并写出结果；各功能是否通过必须查看报告字段，不能由 Gradle 的 `BUILD SUCCESSFUL` 推断。
+当前宿主探针写入游戏目录下的 `logs/mfcl/wand-host-audit.json`，各功能的结果见报告字段。历史报告 `logs/mfcl/wand-functions-audit.json` 由当时的 `auditThaumcraftWand` 任务生成，该任务的入口类已从仓库移除。
 
 本轮基础 JUnit 回归为 89 项通过、6 项因可选外部输入未启用而跳过。此前显式启用 TC4 原始研究台回归时，固定端点拒绝断言失败；该测试未使用上述法杖回调，需另外处理。
 

@@ -20,6 +20,6 @@ Java 17、Forge 1.20.1-47.4.28、Baubles 1.0.1.10、Thaumcraft 4.2.3.5、Extra U
 
 原始管道回归还检查 Y=-64、-60、0、64、255、256、319，以及越界和未加载位置。
 
-开发测试入口为 `-PmfclMekanismEnergySmokeTest '-PmekanismTestVersion=10.4.16.80'`。后者仅给测试运行添加反混淆的真实 Mekanism 依赖，不成为普通 MFCL 构建的必需模组。测试写入 `logs/mfcl/mekanism-energy-smoke.json`，随后执行魔导手册的原生右键、条目、分类、研究同步和重开验收，写入 `logs/mfcl/book-smoke.json`。
+开发测试入口为 `-PmfclMekanismEnergySmokeTest`。开发运行通过 `build.gradle` 的 `runtimeOnly` 声明加载 Mekanism 10.4.16.80。测试写入 `logs/mfcl/mekanism-energy-smoke.json`，随后执行魔导手册的原生右键、条目、分类、研究同步和重开验收，写入 `logs/mfcl/book-smoke.json`。
 
 最终两份原生报告均为 PASS，`assemble` 成功。全量回归仍为 123 项中 116 通过、6 跳过、1 失败；失败是此前已记录的研究台非法操作用例，未在本批修复。新 JAR 为 `build/libs/mfcl-0.2.8.jar`，需完全重启游戏加载。

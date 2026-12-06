@@ -29,6 +29,9 @@ public final class LegacyKeyMappings {
     private final LegacyKeyBindings bindings;
     private final List<Pair> pairs = new ArrayList<>();
     private final Set<String> reported = new HashSet<>();
+    /** Bindings held at the last focused tick, to turn host held state into old press/release key events. */
+    private final Set<Pair> heldBefore = new HashSet<>();
+    private boolean held(Pair pair) { return heldBefore.contains(pair); }
     private LegacyKeyMappings(LegacyServices services, LegacyKeyBindings bindings) { this.services = services; this.bindings = bindings; }
     public static void install(LegacyServices services, IEventBus bus) {
         LegacyKeyMappings bridge;
@@ -55,15 +58,34 @@ public final class LegacyKeyMappings {
         var mc = Minecraft.getInstance();
         boolean focus = mc.player != null && mc.level != null && mc.screen == null && mc.isWindowActive();
         var states = new ArrayList<LegacyKeyBindings.State>(pairs.size());
+        var changes = new ArrayList<LegacyKeyboard.Event>();
+        var down = new HashSet<Pair>();
         for (var pair : pairs) {
             int presses = 0;
             while (pair.host().consumeClick()) presses++;
-            states.add(new LegacyKeyBindings.State(pair.legacy(), legacyCode(pair.host().getKey()), pair.host().isDown(), presses));
+            int code = legacyCode(pair.host().getKey());
+            boolean held = pair.host().isDown();
+            if (held) down.add(pair);
+            states.add(new LegacyKeyBindings.State(pair.legacy(), code, held, presses));
+            // Old KeyInputEvent is keyboard-only; a mouse-bound binding still gets an event, with no event key.
+            int key = code > 0 ? code : 0;
+            boolean wasHeld = held(pair);
+            for (int press = 0; press < presses; press++) {
+                changes.add(new LegacyKeyboard.Event(key, true));
+                if (press < presses - 1 || !held) changes.add(new LegacyKeyboard.Event(key, false));
+            }
+            if (presses == 0 && held && !wasHeld) changes.add(new LegacyKeyboard.Event(key, true));
+            if (presses == 0 && !held && wasHeld) changes.add(new LegacyKeyboard.Event(key, false));
         }
         try {
-            if (!bindings.apply(states, focus) || !focus) return;
+            bindings.apply(states, focus);
+            // Unfocused (a screen is open): held state is kept, so a release missed meanwhile is posted on return.
+            if (!focus) return;
+            heldBefore.clear(); heldBefore.addAll(down);
+            if (changes.isEmpty()) return;
             prepareActor(mc);
-            bindings.postKeyInput();
+            // Key handlers may open screens (FML showGuiScreen), so they run inside a GUI frame.
+            ClientContainerBridge.withScreenRequests(() -> { bindings.postKeyInput(changes); return null; }, new boolean[1]);
         } catch (Exception failure) {
             // Old handlers may reach services the host does not connect; report each distinct failure once, keep input alive.
             if (reported.add(String.valueOf(failure.getCause() == null ? failure : failure.getCause())))

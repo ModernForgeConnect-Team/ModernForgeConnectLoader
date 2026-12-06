@@ -13,9 +13,18 @@ base {
     archivesName = mod_id
 }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
-sourceSets.create('api')
-// API smoke test only: host MLA contracts with class literals, compiled against the legacy name stubs.
-sourceSets.create('apiSmoke')
+
+def legacyRuntimeDir = providers.gradleProperty('legacyRuntimeDir').map { file(it) }
+
+sourceSets {
+    main.resources.srcDir 'src/generated/resources'
+    create('api')
+    // Host MLA contracts with class literals, compiled against the legacy name stubs for the API smoke test.
+    create('apiSmoke')
+    create('preparation')
+    create('legacy1710')
+}
+
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
     mappings channel: mapping_channel, version: mapping_version
@@ -25,56 +34,11 @@ minecraft {
             workingDirectory project.file(providers.gradleProperty('mfclRunDir').getOrElse('run'))
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            if (project.hasProperty('mfclHostSmokeTest') || project.hasProperty('mfclNeiUiSmokeTest') || project.hasProperty('mfclNeiWorldSmokeTest')) {
-                property 'mfcl.test.exitAtTitleScreen', 'true'
-            }
-            if (project.hasProperty('mfclNeiUiSmokeTest') || project.hasProperty('mfclNeiWorldSmokeTest')) property 'mfcl.test.neiUiSmoke', 'true'
-            if (project.hasProperty('mfclNeiWorldSmokeTest')) property 'mfcl.test.neiWorldSmoke', 'true'
-            if (project.hasProperty('mfclModListSmokeTest')) property 'mfcl.test.modListSmoke', 'true'
-            if (project.hasProperty('mfclOpenGlSmokeTest')) property 'mfcl.test.openGl', 'true'
-            if (project.hasProperty('mfclGrassFaceSmokeTest')) property 'mfcl.test.grassFace', 'true'
-            if (project.hasProperty('mfclSplitRegistrySmokeTest')) property 'mfcl.test.splitRegistry', 'true'
-            if (project.hasProperty('mfclContentSmokeTest')) property 'mfcl.test.content', 'true'
-            if (project.hasProperty('mfclLogicSmokeTest')) property 'mfcl.test.logic', 'true'
-            if (project.hasProperty('mfclWandAudit')) property 'mfcl.test.wandAudit', 'true'
-            if (project.hasProperty('mfclPotionSmokeTest')) property 'mfcl.test.potions', 'true'
-            if (project.hasProperty('mfclPotionExpansionTest')) property 'mfcl.test.potionExpansion', 'true'
-            if (project.hasProperty('mfclPotionReflectionOnly')) property 'mfcl.test.potionReflectionOnly', 'true'
-            if (project.hasProperty('mfclMultiblockSmokeTest')) property 'mfcl.test.multiblock', 'true'
-            if (project.hasProperty('mfclFireFocusSmokeTest')) property 'mfcl.test.fireFocus', 'true'
-            if (project.hasProperty('mfclBookSmokeTest')) property 'mfcl.test.book', 'true'
-            if (project.hasProperty('mfclScannerSmokeTest')) property 'mfcl.test.scanner', 'true'
-            if (project.hasProperty('mfclScannerNodeOnly')) property 'mfcl.test.scannerNodeOnly', 'true'
-            if (project.hasProperty('mfclBiomeSmokeTest')) property 'mfcl.test.biomes', 'true'
-            if (project.hasProperty('mfclSilverwoodSmokeTest')) property 'mfcl.test.silverwood', 'true'
-            if (project.hasProperty('mfclWandNodeSmokeTest')) property 'mfcl.test.wandNode', 'true'
-            if (project.hasProperty('mfclTreeSmokeTest')) property 'mfcl.test.trees', 'true'
-            if (project.hasProperty('mfclTooltipSmokeTest')) property 'mfcl.test.tooltip', 'true'
-            if (project.hasProperty('mfclDeviceSmokeTest')) property 'mfcl.test.device', 'true'
-            if (project.hasProperty('mfclGuiPerformanceTest')) property 'mfcl.test.guiPerformance', 'true'
-            if (project.hasProperty('mfclFocusPouchSmokeTest')) property 'mfcl.test.focusPouch', 'true'
-            if (project.hasProperty('mfclDroppedItemFluidSmokeTest')) property 'mfcl.test.droppedItemFluid', 'true'
             if (project.hasProperty('mfclMaterializeIndex')) property 'mfcl.debug.materializeIndex', project.property('mfclMaterializeIndex')
-            if (project.hasProperty('mfclEnchantmentSmokeTest')) property 'mfcl.test.enchantments', 'true'
-            if (project.hasProperty('mfclElementalToolsSmokeTest')) property 'mfcl.test.elementalTools', 'true'
-            if (project.hasProperty('mfclGeneratorSmokeTest')) property 'mfcl.test.generator', 'true'
-            if (project.hasProperty('mfclFilingSmokeTest')) property 'mfcl.test.filing', 'true'
-            if (project.hasProperty('mfclGuiSyncSmokeTest')) property 'mfcl.test.guiSync', 'true'
-            if (project.hasProperty('mfclMekanismEnergySmokeTest')) property 'mfcl.test.mekanismEnergy', 'true'
-            if (project.hasProperty('mfclDeepDarkSmokeTest')) property 'mfcl.test.deepDark', 'true'
-            if (project.hasProperty('mfclItemAudit')) property 'mfcl.test.itemAudit', 'true'
-            if (project.hasProperty('mfclRecipeItemSmokeTest')) property 'mfcl.test.recipeItems', 'true'
-            if (project.hasProperty('mfclCraftingSmokeTest')) property 'mfcl.test.crafting', 'true'
-            if (project.hasProperty('mfclApiSmokeTest')) property 'mfcl.test.api', 'true'
-            if (project.hasProperty('mfclOuterSmokeTest')) property 'mfcl.test.outer', 'true'
-            if (project.hasProperty('mfclServerSmokeTest')) property 'mfcl.test.server', project.property('mfclServerSmokeTest')
-            if (project.hasProperty('mfclZombieAuditChunkX')) property 'mfcl.test.zombieAuditChunkX', project.property('mfclZombieAuditChunkX')
-            if (project.hasProperty('mfclZombieAuditChunkZ')) property 'mfcl.test.zombieAuditChunkZ', project.property('mfclZombieAuditChunkZ')
-            if (project.hasProperty('mfclSmokePrefix')) property 'mfcl.test.smokePrefix', project.property('mfclSmokePrefix')
             if (project.hasProperty('mfclLegacyGui')) property 'mfcl.legacyGui', 'true'
             if (project.hasProperty('mfclLegacyBrowser')) property 'mfcl.legacyGui', 'false'
-            if (project.hasProperty('legacyRuntimeDir')) {
-                property 'mfcl.legacyRuntimeDir', file(project.property('legacyRuntimeDir')).absolutePath
+            if (legacyRuntimeDir.isPresent()) {
+                property 'mfcl.legacyRuntimeDir', legacyRuntimeDir.get().absolutePath
             }
             mods {
                 "${mod_id}" {
@@ -99,18 +63,19 @@ minecraft {
         }
     }
 }
-sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+apply from: 'gradle/mfcl-smoke.gradle'
+
 repositories {
-    if (project.hasProperty('mfclSplitRegistrySmokeTest')) maven { url uri('build/split-registry-smoke/maven') }
     maven { url = 'https://libraries.minecraft.net' }
     maven {
-        url "https://cursemaven.com"
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
     }
+    // Local Maven repository for the split-registry smoke test.
+    // maven { url = uri('build/split-registry-smoke/maven') }
 }
-sourceSets {
-    create('preparation')
-    create('legacy1710')
-}
+
 // API smoke test only: a direct class written with MCP names against the selected game's prepared 1.7.10 runtime,
 // reobfuscated to SRG and packaged under META-INF/mfcl/direct/ (release JARs carry none).
 mfclDirect {
@@ -119,17 +84,14 @@ mfclDirect {
     packaged = false
     names = ['apiSmoke'] // never main: release builds must not need a prepared game directory
 }
-dependencies { apiSmokeCompileOnly sourceSets.api.output }
-repositories {
-    maven {
-        url "https://cursemaven.com"
-    }
-}
+
 dependencies {
-    //legacyMaven 'curse.maven:thaumcraft-223628:2227552'
-    //legacyMaven 'curse.maven:baubles-227083:2224857'
-    if (project.hasProperty('mfclLegacyMaven')) legacyMaven project.property('mfclLegacyMaven').toString()
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation sourceSets.api.output
+    implementation fg.deobf('curse.maven:spark-361579:4738952')
+    implementation 'org.ow2.asm:asm:9.7.1'
+    implementation 'org.apache.maven:maven-artifact:3.8.5'
+
     preparationImplementation 'org.ow2.asm:asm:9.7.1'
     preparationImplementation 'org.ow2.asm:asm-commons:9.7.1'
     preparationImplementation 'org.glavo:pack200:0.3.0'
@@ -138,8 +100,27 @@ dependencies {
     legacy1710CompileOnly 'org.ow2.asm:asm-debug-all:5.0.3'
     legacy1710CompileOnly 'com.google.guava:guava:17.0'
     legacy1710CompileOnly 'net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10:universal'
-    implementation fg.deobf("curse.maven:spark-361579:4738952")
+
+    apiSmokeCompileOnly sourceSets.api.output
+
+    // Uncomment to load Thaumcraft in MFCL's isolated 1.7.10 runtime.
+    // legacyMaven 'curse.maven:thaumcraft-223628:2227552'
+    // legacyMaven 'curse.maven:baubles-227083:2224857'
+
+    // Uncomment with the local Maven repository for the split-registry smoke test.
+    // runtimeOnly fg.deobf('mfcl.smoke:tc4-modern:0.1.4')
+    // runtimeOnly fg.deobf('mfcl.smoke:tc-modern-lib:0.1.4')
+
+    runtimeOnly fg.deobf('maven.modrinth:mantle:1.11.117')
+    runtimeOnly fg.deobf('maven.modrinth:tinkers-construct:3.12.1.231')
+    runtimeOnly fg.deobf('maven.modrinth:mekanism:10.4.16.80')
+    runtimeOnly fg.deobf('curse.maven:jei-238222:9205046')
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
 tasks.named('compileLegacy1710Java', JavaCompile) { options.release = 8 }
 tasks.register('legacyJar', Jar) {
     archiveFileName = 'mfcl-legacy-runtime.jar'
@@ -154,67 +135,15 @@ tasks.register('runtimePreparationJar', Jar) {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
 }
-tasks.named('processResources') {
+tasks.named('processResources', ProcessResources).configure {
     from(tasks.named('legacyJar')) { into 'mfcl' }
     from(tasks.named('runtimePreparationJar')) { into 'mfcl' }
-    from('docs') { include 'nei-reference-inputs.json', 'legacy-language-inputs.json'; into 'mfcl/runtime-inputs' }
-}
-// Direct classes live under META-INF/mfcl/direct/ so the host never defines them; release JARs carry none.
-// The plugin creates directSmokeReobf during afterEvaluate, so this must also wait for it.
-afterEvaluate {
-    if (project.hasProperty('mfclApiSmokeTest')) {
-        tasks.named('processResources') {
-            from(tasks.named('directSmokeReobf')) { into 'META-INF/mfcl/direct' }
-        }
+    from('docs') {
+        include 'nei-reference-inputs.json', 'legacy-language-inputs.json'
+        into 'mfcl/runtime-inputs'
     }
-}
-tasks.register('installLegacyRuntime', JavaExec) {
-    group = 'development'
-    description = 'Download, verify and prepare the private Forge 1.7.10 runtime for a game directory (same code as the mod).'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'github.com.gengyoubo.mfcl.legacy.runtime.RuntimeInstaller'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    def installArgs = [file(providers.gradleProperty('legacyGameDir').getOrElse('build/nei-smoke/game')).absolutePath]
-    if (project.hasProperty('legacyRuntimeDir')) installArgs += ['--runtime', file(project.property('legacyRuntimeDir')).absolutePath]
-    if (project.hasProperty('legacyDownloadDir')) installArgs += ['--downloads', file(project.property('legacyDownloadDir')).absolutePath]
-    if (project.hasProperty('legacyForceInstall')) installArgs += ['--force']
-    args installArgs
-}
-tasks.register('prepareLegacyRuntime', JavaExec) {
-    group = 'development'
-    description = 'Apply verified Forge client binary patches and SRG mappings to a private runtime cache.'
-    classpath = sourceSets.preparation.runtimeClasspath
-    mainClass = 'github.com.gengyoubo.mfcl.tools.PrepareLegacyRuntime'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    args file('build/research-round2/artifacts/minecraft-client-1.7.10.jar').absolutePath,
-            file('build/nei-investigation/runtime/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar').absolutePath,
-            file('build/research-round2/artifacts/joined-1.7.10.srg').absolutePath,
-            file('build/nei-investigation/runtime/minecraft-forge-1.7.10-srg.jar').absolutePath
-}
-dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    if (project.hasProperty('mfclSplitRegistrySmokeTest')) {
-        runtimeOnly fg.deobf('mfcl.smoke:tc4-modern:0.1.4')
-        runtimeOnly fg.deobf('mfcl.smoke:tc-modern-lib:0.1.4')
-    }
-    if (project.hasProperty('tinkersTestVersion')) {
-        repositories.maven { url 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
-        runtimeOnly fg.deobf("maven.modrinth:mantle:${providers.gradleProperty('mantleTestVersion').getOrElse('1.11.117')}")
-        runtimeOnly fg.deobf("maven.modrinth:tinkers-construct:${project.property('tinkersTestVersion')}")
-    }
-    if (project.hasProperty('mekanismTestVersion')) {
-        repositories.maven { url 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
-        runtimeOnly fg.deobf("maven.modrinth:mekanism:${project.property('mekanismTestVersion')}")
-    }
-    runtimeOnly fg.deobf("curse.maven:jei-238222:9205046")
-    implementation 'org.ow2.asm:asm:9.7.1'
-    implementation 'org.apache.maven:maven-artifact:3.8.5'
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-tasks.named('processResources', ProcessResources).configure {
-    var replaceProperties = [
+
+    def replaceProperties = [
             minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
             forge_version: forge_version, forge_version_range: forge_version_range,
             loader_version_range: loader_version_range,
@@ -226,21 +155,34 @@ tasks.named('processResources', ProcessResources).configure {
         expand replaceProperties + [project: project]
     }
 }
-tasks.register('apiJar', Jar) {
+// Direct classes live under META-INF/mfcl/direct/ so the host never defines them; release JARs carry none.
+// The plugin creates directSmokeReobf during afterEvaluate, so this must also wait for it.
+afterEvaluate {
+    if (project.hasProperty('mfclApiSmokeTest')) {
+        tasks.named('processResources') {
+            from(tasks.named('directSmokeReobf')) { into 'META-INF/mfcl/direct' }
+        }
+    }
+}
+
+def apiJar = tasks.register('apiJar', Jar) {
     archiveClassifier = 'api'
     from sourceSets.api.output
-    from('LICENSE')
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
 }
-tasks.register('apiSourcesJar', Jar) {
+def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
     archiveClassifier = 'api-sources'
     from sourceSets.api.allSource
-    from('LICENSE')
-    preserveFileTimestamps = false
-    reproducibleFileOrder = true
 }
-tasks.named('assemble') { dependsOn 'apiJar', 'apiSourcesJar', 'compileApiExample' }
+
+[apiJar, apiSourcesJar].each { archive ->
+    archive.configure {
+        from('LICENSE')
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+    }
+}
+
+tasks.named('assemble') { dependsOn apiJar, apiSourcesJar, 'compileApiExample' }
 tasks.register('compileApiExample', JavaCompile) {
     description = 'Compile the addon example against only the standalone API, without either Minecraft version.'
     source = fileTree('examples/legacy-accessor/src') { include '**/*.java' }
@@ -268,13 +210,13 @@ publishing {
     publications {
         register('mavenJava', MavenPublication) {
             artifact jar
-            artifact tasks.named('apiJar')
-            artifact tasks.named('apiSourcesJar')
+            artifact apiJar
+            artifact apiSourcesJar
         }
         register('developerApi', MavenPublication) {
             artifactId = 'mfcl-api'
-            artifact(tasks.named('apiJar')) { classifier = null }
-            artifact(tasks.named('apiSourcesJar')) { classifier = 'sources' }
+            artifact(apiJar) { classifier = null }
+            artifact(apiSourcesJar) { classifier = 'sources' }
         }
     }
     repositories {
@@ -289,58 +231,77 @@ tasks.withType(JavaCompile).configureEach {
 }
 tasks.named('test', Test).configure {
     useJUnitPlatform()
-    // ForgeGradle may create artifact-preparation tasks while resolving this configuration.
-    // Keep resolution out of lazy task configuration, which IDEA realizes under a mutation guard.
-    doFirst {
-        systemProperty 'mfcl.test.runtimeClasspath', sourceSets.test.runtimeClasspath.asPath
-    }
-    if (project.hasProperty('neiJar')) {
-        inputs.file(file(project.property('neiJar')))
-        systemProperty 'mfcl.test.neiJar', file(project.property('neiJar')).absolutePath
-    }
     if (project.hasProperty('legacySupportDir')) {
-        inputs.files(fileTree(file(project.property('legacySupportDir'))) { include '*.jar', 'runtime/*.jar', 'runtime/runtime-manifest.json' })
-        systemProperty 'mfcl.test.legacySupportDir', file(project.property('legacySupportDir')).absolutePath
+        def supportDir = file(project.property('legacySupportDir'))
+        inputs.files(fileTree(supportDir) { include '*.jar', 'runtime/*.jar', 'runtime/runtime-manifest.json' })
+        systemProperty 'mfcl.test.legacySupportDir', supportDir.absolutePath
     }
-    for (String input : ['thaumcraftJar', 'baublesJar', 'ic2Jar', 'extrautilitiesJar']) {
-        if (project.hasProperty(input)) {
-            inputs.file(file(project.property(input)))
-            systemProperty "mfcl.test.${input}", file(project.property(input)).absolutePath
-        }
+    if (project.hasProperty('thaumcraftJar')) {
+        def thaumcraftJar = file(project.property('thaumcraftJar'))
+        inputs.file(thaumcraftJar)
+        systemProperty 'mfcl.test.thaumcraftJar', thaumcraftJar.absolutePath
     }
 }
 
-tasks.register('inspectLegacyMods', JavaExec) {
-    group = 'verification'
+// Legacy runtime development tools
+def legacyToolLauncher = javaToolchains.launcherFor(java.toolchain)
+def legacyToolClasspath = sourceSets.main.runtimeClasspath
+def legacyGameDir = providers.gradleProperty('legacyGameDir').map { file(it) }
+def smokeGameDir = legacyGameDir.orElse(file('build/nei-smoke/game'))
+def inspectionGameDir = legacyGameDir.orElse(file('run'))
+def runtimeCacheDir = file('build/nei-investigation/runtime')
+
+def registerLegacyTool = { String taskName, String taskGroup = 'verification' ->
+    tasks.register(taskName, JavaExec) {
+        group = taskGroup
+        classpath = legacyToolClasspath
+        javaLauncher = legacyToolLauncher
+    }
+}
+
+registerLegacyTool('installLegacyRuntime', 'development').configure {
+    description = 'Download, verify and prepare the private Forge 1.7.10 runtime for a game directory.'
+    mainClass = 'github.com.gengyoubo.mfcl.legacy.runtime.RuntimeInstaller'
+    args smokeGameDir.get().absolutePath
+    if (legacyRuntimeDir.isPresent()) args '--runtime', legacyRuntimeDir.get().absolutePath
+    if (project.hasProperty('legacyDownloadDir')) args '--downloads', file(project.property('legacyDownloadDir')).absolutePath
+    if (project.hasProperty('legacyForceInstall')) args '--force'
+}
+
+registerLegacyTool('prepareLegacyRuntime', 'development').configure {
+    description = 'Apply verified Forge client binary patches and SRG mappings to a private runtime cache.'
+    classpath = sourceSets.preparation.runtimeClasspath
+    mainClass = 'github.com.gengyoubo.mfcl.tools.PrepareLegacyRuntime'
+    def inputsDir = file('build/research-round2/artifacts')
+    args new File(inputsDir, 'minecraft-client-1.7.10.jar').absolutePath,
+            new File(runtimeCacheDir, 'forge-1.7.10-10.13.4.1614-1.7.10-universal.jar').absolutePath,
+            new File(inputsDir, 'joined-1.7.10.srg').absolutePath,
+            new File(runtimeCacheDir, 'minecraft-forge-1.7.10-srg.jar').absolutePath
+}
+
+registerLegacyTool('bootLegacyRuntime').configure {
+    description = 'Execute real legacy FML and coremod transformers, retaining stage failures in a JSON report.'
+    mainClass = 'github.com.gengyoubo.mfcl.legacy.runtime.EmbeddedLegacyRuntime'
+    def bootGameDir = smokeGameDir.get()
+    workingDir bootGameDir
+    doFirst { bootGameDir.mkdirs() }
+    args bootGameDir.absolutePath, legacyRuntimeDir.getOrElse(runtimeCacheDir).absolutePath
+}
+
+registerLegacyTool('inspectLegacyMods').configure {
     description = 'Inspect mods/1.7.10 without defining legacy mod classes.'
-    classpath = sourceSets.main.runtimeClasspath
     mainClass = 'github.com.gengyoubo.mfcl.legacy.LegacyInspector'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    args file(providers.gradleProperty('legacyGameDir').getOrElse('run')).absolutePath
+    args inspectionGameDir.get().absolutePath
 }
 
-tasks.register('auditThaumcraftWand', JavaExec) {
-    group = 'verification'
-    description = 'Execute original TC4 wand recipes and held-use diagnostics against a prepared private fixture.'
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'github.com.gengyoubo.mfcl.legacy.ThaumcraftWandAuditProbe'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    args file(providers.gradleProperty('legacyGameDir').getOrElse('build/wand-audit-game')).absolutePath,
-            file(providers.gradleProperty('legacyRuntimeDir').getOrElse('build/nei-investigation/runtime')).absolutePath
-}
-
-tasks.register('probeLegacyCoremod', JavaExec) {
-    group = 'verification'
+registerLegacyTool('probeLegacyCoremod').configure {
     description = 'Run an original legacy core-plugin handshake; does not start Minecraft or its client.'
-    classpath = sourceSets.main.runtimeClasspath
     mainClass = 'github.com.gengyoubo.mfcl.legacy.runtime.LegacyCoremodProbe'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
     doFirst {
         if (!project.hasProperty('legacySupportDir') || !project.hasProperty('legacyModId')) {
             throw new GradleException('Specify -PlegacySupportDir=<directory> -PlegacyModId=<id> and optionally -PlegacyGameDir=<game directory>')
         }
-        def probeGameDir = file(providers.gradleProperty('legacyGameDir').getOrElse('run'))
+        def probeGameDir = inspectionGameDir.get()
         probeGameDir.mkdirs()
         workingDir probeGameDir
         def supportRoot = file(project.property('legacySupportDir'))
@@ -348,17 +309,4 @@ tasks.register('probeLegacyCoremod', JavaExec) {
         args probeGameDir.absolutePath,
                 (runtimeSupport.isDirectory() ? runtimeSupport : supportRoot).absolutePath, project.property('legacyModId')
     }
-}
-
-tasks.register('bootLegacyRuntime', JavaExec) {
-    group = 'verification'
-    description = 'Execute real legacy FML and coremod transformers, retaining stage failures in a JSON report.'
-    classpath = sourceSets.main.runtimeClasspath
-    mainClass = 'github.com.gengyoubo.mfcl.legacy.runtime.EmbeddedLegacyRuntime'
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
-    def bootGameDir = file(providers.gradleProperty('legacyGameDir').getOrElse('build/nei-smoke/game'))
-    workingDir bootGameDir
-    doFirst { bootGameDir.mkdirs() }
-    args bootGameDir.absolutePath,
-            file(providers.gradleProperty('legacyRuntimeDir').getOrElse('build/nei-investigation/runtime')).absolutePath
 }
