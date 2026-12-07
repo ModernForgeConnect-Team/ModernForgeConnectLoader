@@ -20,7 +20,7 @@ public final class ThaumcraftAdapter implements LegacyModAdapter {
             "mfcl.thaumcraft.egg.EldritchGolem","Eldritch Construct");
     private LegacyServices services;
     @Override public String id() { return "thaumcraft4"; }
-    @Override public boolean supports(Set<String> mods) { return mods.contains(TC); }
+    @Override public boolean supports(Set<String> mods) { return mods.stream().anyMatch(TC::equalsIgnoreCase); }
     @Override public void beforeBoot(ClassLoader loader) throws Exception {
         LegacyModAdapter.registerBytecodeAdapters(loader,
                 "github.com.gengyoubo.mfcl.legacy1710.compat.thaumcraft.ThaumcraftNoteAspectsAdapter",
